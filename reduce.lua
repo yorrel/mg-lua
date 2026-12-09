@@ -3288,6 +3288,50 @@ createRegexTrigger(
   {'g'}
 )
 
+-- Giftdolch
+local kk_giftdolch_trigger = {}
+kk_giftdolch_trigger[#kk_giftdolch_trigger+1] = createRegexTrigger(
+  '^.* stoesst blitzschnell mit .* zu\\.$',
+  function()
+    disableTrigger(kk_giftdolch_trigger)
+    if RE_WAFFE:sub(1,7) ~= 'G-Dolch' then
+      RE_WAFFE = 'Giftdolch'
+    end
+    RE_ART = 'Katzen'
+  end,
+  {'g'}
+)
+kk_giftdolch_trigger[#kk_giftdolch_trigger+1] = createRegexTrigger(
+  '^[^ ].+ huellt sich (leider nicht|kurz) in ein ([^ ]*) ?gruenes Leuchten\\.$',
+  function(m)
+    if m[1] == 'leider nicht' then
+      RE_WAFFE = 'G-Dolch.(+0)'
+    elseif m[2] == 'schwaches' then
+      RE_WAFFE = 'G-Dolch.(+1)'
+    elseif m[2] == 'leichtes' then
+      RE_WAFFE = 'G-Dolch.(+2)'
+    elseif m[2] == 'kraeftiges' then
+      RE_WAFFE = 'G-Dolch.(+3)'
+    elseif m[2] == 'starkes' then
+      RE_WAFFE = 'G-Dolch.(+4)'
+    elseif m[2] == 'grelles' then
+      RE_WAFFE = 'G-Dolch.(+5)'
+    else
+      logger.warn('Giftdolch Staerke nicht erkannt: ' .. m[2])
+    end
+  end
+)
+disableTrigger(kk_giftdolch_trigger)
+createMultiLineRegexTrigger(
+  '^([^ ].+) streichs?t mit einer Tollkirsche>< ueber .*\\.$',
+  function(m)
+    enableTrigger(kk_giftdolch_trigger)
+    RE_WAFFE = 'G-Dolch'
+    RE_ART = 'Katzen'
+    RE_ANGREIFER = m[1]
+  end
+)
+
 -- WERWOELFE
 
 -- Biss
