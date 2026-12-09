@@ -18,30 +18,9 @@ end
 -- ---------------------------------------------------------------------------
 -- Gilden-Utils
 
-local function createFunctionMitGegner(cmd)
-  return
-    function()
-      client.send(cmd..' '..kampf.getGegner())
-    end
-end
-
-local function createFunctionMitHands(n, cmd, delay)
-  return
-    function()
-      inv.doWithHands(n, cmd, delay)
-    end
-end
-
-local function createFunctionMitHandsUndGegner(n, cmd, delay)
-  return 
-    function()
-      inv.doWithHands(n, cmd..' '..kampf.getGegner(), delay)
-    end
-end
-
 -- verschmelze wieder aufheben: 3x schnell hintereinander beten
 local function verschmelze_aufheben()
-  timer.enqueue(1, createFunctionMitHands(2, 'bete', 10))
+  timer.enqueue(1, function() inv.doWithHands(2, 'bete', 10) end)
   timer.enqueue(5, 'bete')
   timer.enqueue(9, 'bete')
 end
@@ -172,30 +151,30 @@ function Dunkelelfen:enable()
   local keymap = base.keymap
   keymap.M_l = 'nachtsicht'
   -- sonnenschutz
-  keymap.M_d = createFunctionMitHands(1, 'schutz')
+  keymap.M_d = Guild.cmdFunWithHands('schutz', 1)
   -- bete (heilt), mit verzoegerung
-  keymap.M_z = createFunctionMitHands(2, 'bete', 5)
+  keymap.M_z = Guild.cmdFunWithHands('bete', 2, 5)
   -- schutzzauber
-  keymap.M_m = createFunctionMitHands(2, 'aura')
+  keymap.M_m = Guild.cmdFunWithHands('aura', 2)
   keymap.M_v = 'schutzschild'
   -- weihe
-  keymap.M_e = createFunctionMitHands(2, 'weihe mich')
-  keymap.M_r = createFunctionMitHands(2, 'weihe raum')
+  keymap.M_e = Guild.cmdFunWithHands('weihe mich', 2)
+  keymap.M_r = Guild.cmdFunWithHands('weihe raum', 2)
   -- ehrfurcht (befriede)
-  keymap.M_p = createFunctionMitGegner('ehrfurcht')
-  keymap.M_i = createFunctionMitGegner('bannkreis')
-  keymap.M_g = createFunctionMitGegner('schmerz')
+  keymap.M_p = Guild.attackFunWithEnemy('ehrfurcht')
+  keymap.M_i = Guild.attackFunWithEnemy('bannkreis')
+  keymap.M_g = Guild.attackFunWithEnemy('schmerz')
   keymap.M_a = 'balsamiere leiche'
   keymap.M_b = verkleidung_schneiden
   -- kampf
   keymap.F5   = 'blitzhand'
-  keymap.F6   = createFunctionMitHandsUndGegner(2, 'finsternis', 3)
-  keymap.F7   = createFunctionMitGegner('vergifte')
-  keymap.F8   = createFunctionMitHandsUndGegner(1, 'feuerlanze')
-  keymap.S_F8 = createFunctionMitHandsUndGegner(1, 'entziehe')
+  keymap.F6   = Guild.attackFunWithEnemy('finsternis', 2, 3)
+  keymap.F7   = Guild.attackFunWithEnemy('vergifte')
+  keymap.F8   = Guild.attackFunWithEnemy('feuerlanze', 1)
+  keymap.S_F8 = Guild.attackFunWithEnemy('entziehe', 1)
   -- zombie
   keymap.M_j = 'unt zombie'
-  keymap.M_k = createFunctionMitHands(2, 'beschwoere leiche leise')
+  keymap.M_k = Guild.cmdFunWithHands('beschwoere leiche leise', 2)
 
   -- Aliases -----------------------------------------------------------------
   client.createStandardAlias('bete', 0, verschmelze_aufheben)

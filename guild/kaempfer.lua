@@ -139,13 +139,6 @@ local function waffenschaerfen()
   end
 end
 
-local function createFunctionMitGegner(cmd)
-  return
-    function()
-      client.send(cmd..' '..kampf.getGegner())
-    end
-end
-
 
 -- ---------------------------------------------------------------------------
 -- Statuszeile / Trigger
@@ -341,11 +334,11 @@ function Kaempfer:enable()
 
   -- Tasten ------------------------------------------------------------------
   local keymap = base.keymap
-  keymap.F5   = createFunctionMitGegner('kampftritt')
-  keymap.S_F5 = createFunctionMitGegner('unterlaufe')
-  keymap.F6   = createFunctionMitGegner('kniestoss')
-  keymap.S_F6 = createFunctionMitGegner('ellbogenschlag')
-  keymap.F7   = createFunctionMitGegner('kopfstoss')
+  keymap.F5   = Guild.attackFunWithEnemy('kampftritt')
+  keymap.S_F5 = Guild.attackFunWithEnemy('unterlaufe')
+  keymap.F6   = Guild.attackFunWithEnemy('kniestoss')
+  keymap.S_F6 = Guild.attackFunWithEnemy('ellbogenschlag')
+  keymap.F7   = Guild.attackFunWithEnemy('kopfstoss')
   keymap.S_F7 = todesstossMitFinte
   keymap.F8   = waffenschlag
   keymap.S_F8 = waffenschlagMitFinte
@@ -358,7 +351,7 @@ function Kaempfer:enable()
   keymap.M_y = waffenbruch
 
   -- besondere Kampftaktiken und Techniken
-  keymap.M_k =  createFunctionMitGegner('fokus')
+  keymap.M_k =  Guild.attackFunWithEnemy('fokus')
   keymap.M_x = 'schnell'
   keymap.M_d = 'schildkroete'
   keymap.M_e = 'schlange'

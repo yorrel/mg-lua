@@ -94,21 +94,6 @@ local function stabschaden(schaden)
 end
 
 
-local function createFunctionMitGegner(cmd)
-  return
-    function()
-      client.send(cmd..' '..kampf.getGegner())
-    end
-end
-
-local function createFunctionMitHands(n, cmd)
-  return
-    function()
-      inv.doWithHands(n, cmd)
-    end
-end
-
-
 -- ---------------------------------------------------------------------------
 -- Guild class Zauberer
 
@@ -211,20 +196,20 @@ function Zauberer:enable()
   keymap.F5   = function() hand('feuer') end
   keymap.S_F5 = function() hand('eis') end
   keymap.F6   = function() hand('saeure') end
-  keymap.S_F6 = createFunctionMitGegner('giftpfeil')
-  keymap.F7   = createFunctionMitGegner('feuerball')
-  keymap.S_F7 = createFunctionMitGegner('blitz')
-  keymap.F8   = createFunctionMitGegner('verletze')
-  keymap.S_F8 = createFunctionMitGegner('entkraefte')
+  keymap.S_F6 = Guild.attackFunWithEnemy('giftpfeil')
+  keymap.F7   = Guild.attackFunWithEnemy('feuerball')
+  keymap.S_F7 = Guild.attackFunWithEnemy('blitz')
+  keymap.F8   = Guild.attackFunWithEnemy('verletze')
+  keymap.S_F8 = Guild.attackFunWithEnemy('entkraefte')
 
   keymap.M_a = 'vorahnung'
   keymap.M_b = 'erdbeben'
   keymap.M_d = 'zauberschild'
   keymap.M_e = 'nachtsicht schwach'
-  keymap.M_f = createFunctionMitGegner('irritiere')
-  keymap.M_g = createFunctionMitGegner('schmerzen')
+  keymap.M_f = Guild.attackFunWithEnemy('irritiere')
+  keymap.M_g = Guild.attackFunWithEnemy('schmerzen')
   keymap.M_i = 'wille'
-  keymap.M_j = createFunctionMitHands(2, 'extrahand')
+  keymap.M_j = Guild.cmdFunWithHands('extrahand', 2)
   keymap.M_k = 'schattenkaempfer'
   keymap.M_l = 'licht'
   keymap.M_m = 'schutzhuelle'

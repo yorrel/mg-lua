@@ -429,31 +429,6 @@ end
 
 
 -- ---------------------------------------------------------------------------
--- Helper
-
-local function createFunctionMitGegner(cmd)
-  return
-    function()
-      client.send(cmd..' '..kampf.getGegner())
-    end
-end
-
-local function createFunctionMitHands(n, cmd)
-  return
-    function()
-      inv.doWithHands(n, cmd)
-    end
-end
-
-local function createFunctionSchutzMitStaerke(staerke)
-  return
-    function()
-      inv.doWithHands(1, 'schutz '..staerke)
-    end
-end
-
-
--- ---------------------------------------------------------------------------
 -- Guild class Chaos
 
 local class  = require 'utils.class'
@@ -594,7 +569,7 @@ function Chaos:enable()
   keymap.S_F5 = daemon_stop_folge
   keymap.F6   = chaos_blutopfer
   keymap.S_F6 = chaos_friss_leiche
-  keymap.F7   = createFunctionMitGegner('verbanne')
+  keymap.F7   = Guild.attackFunWithEnemy('verbanne')
   keymap.S_F7 = 'dimensionsriss'
   keymap.F8   =
     function()
@@ -604,10 +579,10 @@ function Chaos:enable()
   keymap.S_F8 = chaoskontrolle_auto
 
   keymap.M_k = chaos_unt_daemon
-  keymap.M_v = createFunctionSchutzMitStaerke('stark')
-  keymap.M_m = createFunctionSchutzMitStaerke('')
-  keymap.M_b = createFunctionSchutzMitStaerke('schwach')
-  keymap.M_f = createFunctionMitGegner('finsternis')
+  keymap.M_v = Guild.cmdFunWithHands('schutz stark', 1)
+  keymap.M_m = Guild.cmdFunWithHands('schutz', 1)
+  keymap.M_b = Guild.cmdFunWithHands('schutz schwach', 1)
+  keymap.M_f = Guild.attackFunWithEnemy('finsternis')
   keymap.M_x = chaos_peitsche_daemon
 
   keymap.M_l = 'nachtsicht'
@@ -615,7 +590,7 @@ function Chaos:enable()
   keymap.M_y = chaosschaden_auto
   keymap.M_z = chaos_binde
 
-  keymap.M_p = createFunctionMitHands(2, 'chaosruestung')
+  keymap.M_p = Guild.cmdFunWithHands('chaosruestung', 2)
   keymap.M_i = 'kontrolle'
   keymap.M_r = chaos_druest
   keymap.M_e = function() chaos_druest('-') end

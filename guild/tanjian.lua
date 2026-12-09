@@ -93,21 +93,6 @@ local function setAksharaHandschuhe(item)
 end
 
 
-
--- ---------------------------------------------------------------------------
--- Statuszeile
-
-
-
-
-local function createFunctionMitGegner(cmd)
-  return
-    function()
-      client.send(cmd..' '..kampf.getGegner())
-    end
-end
-
-
 -- ---------------------------------------------------------------------------
 -- Guild class Tanjian
 
@@ -211,12 +196,12 @@ function Tanjian:enable()
 
   -- Tasten ------------------------------------------------------------------
   local keymap = base.keymap
-  keymap.F5 = createFunctionMitGegner('samusa')
-  keymap.S_F5 = createFunctionMitGegner('kshira')
-  keymap.F6 = createFunctionMitGegner('kaminari')
+  keymap.F5   = Guild.attackFunWithEnemy('samusa')
+  keymap.S_F5 = Guild.attackFunWithEnemy('kshira')
+  keymap.F6   = Guild.attackFunWithEnemy('kaminari')
   keymap.S_F6 = 'kshira alle'
-  keymap.F7 = createFunctionMitGegner('arashi')
-  keymap.F8 = angriff_kami
+  keymap.F7   = Guild.attackFunWithEnemy('arashi')
+  keymap.F8   = angriff_kami
 
   keymap.M_k = 'kokoro'
   keymap.M_t = 'tegatana'

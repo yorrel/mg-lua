@@ -24,15 +24,22 @@ function Guild:createMultiLineRegexTrigger(pattern, f, style, prio)
   return id
 end
 
-function Guild.attackFunWithEnemy(skill, hands)
+function Guild.attackFunWithEnemy(skill, hands, delay)
   return function()
     local attack = skill .. ' ' .. kampf.getGegner()
     if hands == nil then
       client.send(attack)
     else
-      inv.doWithHands(hands, attack)
+      inv.doWithHands(hands, attack, delay)
     end
   end
+end
+
+function Guild.cmdFunWithHands(cmd, n, delay)
+  return
+    function()
+      inv.doWithHands(n, cmd, delay)
+    end
 end
 
 function Guild:identifiziere(item)
