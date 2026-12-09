@@ -70,7 +70,25 @@ local regex = client.regex
 --           Karate-Abwehr von Gegnern benutzt.
 -- *Auswe**  ein Karateka oder Kaempfer weicht Magie aus
 -- *DeSch**  Schutzschild der Dunkelelfen
-
+--
+-- Fuer mich und fuer Euch hier nochmal die Meldungen mit den
+-- entsprechenden Schaeden (vorweg die Nummern die in RE_SCHADEN dafuer
+-- stehen)
+--       1  verfehlt:       0
+--       2  gekitzelt:      1
+--       3  gekratzt:       2-3
+--       4  getroffen:      4-5
+--       5  hart:           6-10
+--       6  sehr hart:      10-20
+--       7  Krachen:        21-30
+--       8  Schmettern:     31-50
+--       9  Brei:           51-75
+--      10  Pulver:         76-100
+--      11  zerstaeubt:     101-150
+--      12  atomisiert:     151-200
+--      13  vernichtet:     201+
+--      15  fehler:         ---
+-- 101-114  maximum:        je nach wert s.o.
 
 local debug_flag = false
 local damage_threshold = 0
@@ -3036,6 +3054,238 @@ createMultiLineRegexTrigger(
     RE_WAFFE = 'Todeskralle'
     RE_ART = 'Katzen'
   end
+)
+
+-- Wasserstrahl
+local kk_wasserstrahl_triggers = {}
+addGroupedRegexTrigger(
+  kk_wasserstrahl_triggers,
+  '^  ([^ ].*) Wasserstrahl verfehlt .+\\.$',
+  function(m)
+    RE_SCHADEN = 1
+  end
+)
+addGroupedRegexTrigger(
+  kk_wasserstrahl_triggers,
+  '^  .+ faellt ein Wassertropfen auf den Kopf\\.$',
+  function(m)
+    RE_SCHADEN = 2  -- Vermutung, nicht gemessen
+  end
+)
+addGroupedRegexTrigger(
+  kk_wasserstrahl_triggers,
+  '^  Ein Wasserspritzer streift .+\\.$',
+  function(m)
+    RE_SCHADEN = 2
+  end
+)
+addGroupedRegexTrigger(
+  kk_wasserstrahl_triggers,
+  '^  [^ ].+ spritzt .+ (klitsch)?nass\\.$',
+  function(m)
+    RE_SCHADEN = 3  -- Vermutung, nicht gemessen
+    if m[1] == 'klitsch' then
+      RE_SCHADEN = 4
+    end
+  end
+)
+addGroupedRegexTrigger(
+  kk_wasserstrahl_triggers,
+  '^  [^ ].+ triffs?t (.+) mit einem Wasserstrahl\\.$',
+  function(m)
+    if string.match(m[1], '.* sehr hart') then
+      RE_SCHADEN = 8
+    elseif string.match(m[1], '.* hart') then
+      RE_SCHADEN = 7
+    else
+      RE_SCHADEN = 6
+    end
+  end
+)
+addGroupedRegexTrigger(
+  kk_wasserstrahl_triggers,
+  '^  [^ ].+ brings?t .+ mit einem Wasserstrahl aus dem Gleichgewicht\\.$',
+  function(m)
+    RE_SCHADEN = 9
+  end
+)
+addGroupedRegexTrigger(
+  kk_wasserstrahl_triggers,
+  '^  [^ ].+ Wasserstrahl haut .+ von den Beinen\\.$',
+  function(m)
+    RE_SCHADEN = 10  -- Vermutung, nicht gemessen
+  end
+)
+disableTrigger(kk_wasserstrahl_triggers)
+createMultiLineRegexTrigger(
+  '^([^ ].+) forms?t mit ([Ds]einen|ihren) Haenden einen Trichter, aus>< dem ein (Wasserstrahl )?schiesst\\. Diesen richtes?t (Du|er|sie) auf (.+)\\.$',
+  function(m)
+    enableTrigger(kk_wasserstrahl_triggers)
+    RE_WAFFE = 'Wasserstrahl'
+    RE_ART = 'Katzen'
+    RE_ANGREIFER = m[1]
+    RE_OPFER = m[5]
+  end
+)
+
+-- Winterhauch
+local kk_winterhauch_triggers = {}
+kk_winterhauch_triggers[#kk_winterhauch_triggers+1] = createRegexTrigger(
+  '^  Das macht ([^ ].+) (kaum etwas|nicht viel) aus\\.$',
+  function(m)
+    RE_OPFER = m[1]
+    RE_SCHADEN = 4
+    if m[2] == 'nicht viel' then
+      RE_SCHADEN = 5
+    end
+    re_ausgabe(true)
+  end
+)
+kk_winterhauch_triggers[#kk_winterhauch_triggers+1] = createRegexTrigger(
+  '^  ([^ ].+) zittert (.*)\\.$',
+  function(m)
+    RE_OPFER = m[1]
+    -- Varianten: 'leicht', 'etwas', 'deutlich', 'unuebersehbar'
+    RE_SCHADEN = 6
+    re_ausgabe(true)
+  end
+)
+kk_winterhauch_triggers[#kk_winterhauch_triggers+1] = createRegexTrigger(
+  '^  ([^ ].+) wuerde sich (.*)ueber einen Schal freuen\\.$',
+  function(m)
+    RE_OPFER = m[1]
+    -- Varianten: '', 'sehr ', 'ungemein ' (21-29) / 'riesig ' (30-32)
+    RE_SCHADEN = 7
+    if m[2] == 'riesig ' then
+      RE_SCHADEN = 8
+      RE_SCHADEN_SUB = -1
+    end
+    re_ausgabe(true)
+  end
+)
+kk_winterhauch_triggers[#kk_winterhauch_triggers+1] = createRegexTrigger(
+  '^  ([^ ].+) bekommt vereinzelt kleine Frostbeulen\\.$',
+  function(m)
+    RE_OPFER = re_genitiv_loeschen(m[1])
+    RE_SCHADEN = 8
+    RE_SCHADEN_SUB = -1
+    re_ausgabe(true)
+  end
+)
+kk_winterhauch_triggers[#kk_winterhauch_triggers+1] = createRegexTrigger(
+  '^  ([^ ].+) Haut weist (.*) Frostbeulen auf\\.$',
+  function(m)
+    RE_OPFER = re_genitiv_loeschen(m[1])
+    -- Varianten: 'einige', 'etliche'
+    RE_SCHADEN = 8
+    re_ausgabe(true)
+  end
+)
+kk_winterhauch_triggers[#kk_winterhauch_triggers+1] = createMultiLineRegexTrigger(
+  '^  Die dadurch entstehenden Frostbeulen tun>< (.*) hoellisch weh\\.$',
+  function(m)
+    RE_OPFER = m[1]
+    RE_SCHADEN = 8
+    RE_SCHADEN_SUB = 1
+    re_ausgabe(true)
+  end
+)
+kk_winterhauch_triggers[#kk_winterhauch_triggers+1] = createRegexTrigger(
+  '^  ([^ ].+) Gliedmassen weisen (.*) Eiszapfen auf\\.$',
+  function(m)
+    RE_OPFER = re_genitiv_loeschen(m[1])
+    if m[2] == 'vereinzelt' then
+      RE_SCHADEN = 9
+    elseif m[1] == 'einige' then
+      RE_SCHADEN = 10
+    end
+    re_ausgabe(true)
+  end
+)
+kk_winterhauch_triggers[#kk_winterhauch_triggers+1] = createRegexTrigger(
+  '^  ([^ ].+) friert sich fast etwas ab\\.$',
+  function(m)
+    RE_OPFER = m[1]
+    RE_SCHADEN = 11
+    RE_SCHADEN_SUB = -1
+    re_ausgabe(true)
+  end
+)
+kk_winterhauch_triggers[#kk_winterhauch_triggers+1] = createRegexTrigger(
+  '^  ([^ ].+) kann sich nur unter Schmerzen bewegen\\.$',
+  function(m)
+    RE_OPFER = m[1]
+    RE_SCHADEN = 11
+    re_ausgabe(true)
+  end
+)
+kk_winterhauch_triggers[#kk_winterhauch_triggers+1] = createRegexTrigger(
+  '^  ([^ ].+) erstarrt beinahe\\.$',
+  function(m)
+    RE_OPFER = m[1]
+    RE_SCHADEN = 11
+    RE_SCHADEN_SUB = 1
+    re_ausgabe(true)
+  end
+)
+kk_winterhauch_triggers[#kk_winterhauch_triggers+1] = createRegexTrigger(
+  '^  ([^ ].+) hat das Zittern laengst aufgegeben\\.$',
+  function(m)
+    RE_OPFER = m[1]
+    RE_SCHADEN = 12
+    RE_SCHADEN_SUB = -1
+    re_ausgabe(true)
+  end
+)
+kk_winterhauch_triggers[#kk_winterhauch_triggers+1] = createRegexTrigger(
+  '^  Fuer (.+) ist diese Kaelte (.*) jenseits von Gut und Boese\\.$',
+  function(m)
+    RE_OPFER = m[1]
+    -- Varianten: 'fast', 'definitiv'
+    RE_SCHADEN = 12
+    if m[2] == 'definitiv' then
+      RE_SCHADEN_SUB = 1
+    end
+    re_ausgabe(true)
+  end
+)
+kk_winterhauch_triggers[#kk_winterhauch_triggers+1] = createRegexTrigger(
+  '^  Fuer ([^ ].+) bricht der nukleare Winter aus\\.$',
+  function(m)
+    RE_OPFER = m[1]
+    RE_SCHADEN = 13
+    re_ausgabe(true)
+  end
+)
+disableTrigger(kk_winterhauch_triggers)
+local kk_winterhauch_angreifer
+local kk_winterhauch_2
+kk_winterhauch_2 = createRegexTrigger(
+  '^Es wird ploetzlich kaelter um .*\\.\\.\\.$',
+  function()
+    flaechen_angriff_start(
+      kk_winterhauch_angreifer, 'Winterhauch', 'Katzen', kk_winterhauch_triggers
+    )
+    disableTrigger(kk_winterhauch_2)
+  end,
+  {'g'}
+)
+disableTrigger(kk_winterhauch_2)
+createRegexTrigger(
+  '^Du breitest die Arme aus und konzentrierst Dich\\.$',
+  function()
+    kk_winterhauch_angreifer = 'Du'
+    enableTrigger(kk_winterhauch_2)
+  end,
+  {'g'}
+)
+createRegexTrigger(
+  '^(\\w+) faengt an, wie wild mit den Armen zu rudern\\.$',
+  function(m)
+    kk_winterhauch_angreifer = m[1]
+    enableTrigger(kk_winterhauch_2)
+  end,
+  {'g'}
 )
 
 -- WERWOELFE
